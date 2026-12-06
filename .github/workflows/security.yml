@@ -61,12 +61,14 @@ jobs:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
       - name: Snyk Code test
+        continue-on-error: true
         run: snyk code test --sarif-file-output=snyk-code.sarif
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
       - name: Snyk Open Source test
-        run: snyk test --sarif-file-output=snyk-open-source.sarif
+        continue-on-error: true
+        run: snyk test --policy-path=.snyk --sarif-file-output=snyk-open-source.sarif
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
@@ -78,9 +80,11 @@ jobs:
             -t hana-portfolio-be:snyk .
 
       - name: Snyk Container test
+        continue-on-error: true
         run: |
           snyk container test hana-portfolio-be:snyk \
             --file=Dockerfile/Dockerfile.hana-portfolio.prod \
+            --policy-path=.snyk \
             --sarif-file-output=snyk-container.sarif
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}

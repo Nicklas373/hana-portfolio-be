@@ -1,6 +1,6 @@
 {
   "name": "hana-portfolio-api",
-  "version": "1.0.9",
+  "version": "1.1.0",
   "type": "commonjs",
   "scripts": {
     "dev": "tsx watch src/server.ts",

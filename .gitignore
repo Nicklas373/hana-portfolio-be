@@ -15,6 +15,7 @@
 
 # express js
 /.dist/
+/dist/
 
 # misc
 .DS_Store
