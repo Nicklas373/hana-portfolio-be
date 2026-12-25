@@ -3,9 +3,17 @@ set -e
 
 psql -v ON_ERROR_STOP=1 \
   --username "$POSTGRES_USER" \
-  --dbname "$POSTGRES_DB" <<-EOSQL
-    CREATE DATABASE hana_portfolio;
-    GRANT CONNECT ON DATABASE hana_portfolio TO kaori;
+  --dbname "$POSTGRES_DB" <<-'EOSQL'
+  DO $$
+  BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'kaori') THEN
+      CREATE ROLE kaori WITH LOGIN PASSWORD 'MySecurePassword';
+    END IF;
+  END
+  $$;
+
+  CREATE DATABASE hana_portfolio;
+  GRANT CONNECT ON DATABASE hana_portfolio TO kaori;
 EOSQL
 
 pg_restore \

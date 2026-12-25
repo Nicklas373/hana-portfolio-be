@@ -53,51 +53,17 @@ jobs:
       - name: Run coverage
         run: npm run test:coverage
 
-      - name: Docker Image Build Notification
-        env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          CONTAINER_NAME: HANA_PORTFOLIO_BE_[SIT]
-          WORKFLOW_URL: https://github.com/Nicklas373/hana-portfolio/actions/workflows/docker-sit-env.yml
-          IMAGE_NAME: portfolio_be_build_image
-          STATUS: Build HANA Portfolio Backend Docker Image
-          COMMIT_SHA: ${{ github.sha }}
-          COMMIT_MSG: ${{ github.event.head_commit.message }}
-          COMMIT_AUTHOR: ${{ github.actor }}
-          BRANCH: ${{ github.ref_name }}
-          ENV: SIT
-        run: |
-          chmod +x ./module/bash/docker-build-info.sh
-            bash ./module/bash/docker-build-info.sh
-
       - name: Build HANA Portfolio Backend Docker Image
         run: |
           docker build \
-            -t nicklas373/hana-portfolio-be-services-sit:1.1.0 \
+            -t nicklas373/hana-portfolio-be-services-sit:1.1.1 \
             -f Dockerfile/Dockerfile.hana-portfolio.sit \
             .
           mkdir -p portfolio_be_image
-          docker save -o portfolio_be_image/portfolio_be_image.tar nicklas373/hana-portfolio-be-services-sit:1.1.0
+          docker save -o portfolio_be_image/portfolio_be_image.tar nicklas373/hana-portfolio-be-services-sit:1.1.1
 
       - name: Load Docker Images
         run: docker load -i portfolio_be_image/portfolio_be_image.tar
-
-      - name: Push Docker Image Notifications
-        env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          CONTAINER_NAME: HANA_PORTFOLIO_[SIT]
-          WORKFLOW_URL: https://github.com/Nicklas373/hana-portfolio-be/actions/workflows/docker-sit-env.yml
-          IMAGE_NAME: portfolio_be_build_image
-          STATUS: Push HANA Portfolio Docker Image
-          COMMIT_SHA: ${{ github.sha }}
-          COMMIT_MSG: ${{ github.event.head_commit.message }}
-          COMMIT_AUTHOR: ${{ github.actor }}
-          BRANCH: ${{ github.ref_name }}
-          ENV: SIT
-        run: |
-          chmod +x ./module/bash/docker-build-info.sh
-          bash ./module/bash/docker-build-info.sh
 
       - name: Login to Docker Hub
         uses: docker/login-action@v4
@@ -106,22 +72,4 @@ jobs:
           password: ${{ secrets.DOCKER_PAT }}
 
       - name: Push Docker Image to Docker Hub
-        run: docker push nicklas373/hana-portfolio-be-services-sit:1.1.0
-
-      - name: Status Notifications
-        if: always()
-        env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          CONTAINER_NAME: HANA_PORTFOLIO_[SIT]
-          WORKFLOW_URL: https://github.com/Nicklas373/hana-portfolio-be/actions/workflows/docker-sit-env.yml
-          IMAGE_NAME: portfolio_be_build_image
-          STATUS: "Build ${{ job.status }}"
-          COMMIT_SHA: ${{ github.sha }}
-          COMMIT_MSG: ${{ github.event.head_commit.message }}
-          COMMIT_AUTHOR: ${{ github.actor }}
-          BRANCH: ${{ github.ref_name }}
-          ENV: SIT
-        run: |
-          chmod +x ./module/bash/docker-build-info.sh
-          bash ./module/bash/docker-build-info.sh
+        run: docker push nicklas373/hana-portfolio-be-services-sit:1.1.1
