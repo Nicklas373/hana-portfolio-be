@@ -1,6 +1,7 @@
 services:
   hana-portfolio-be-sit-services:
     container_name: "hana-portfolio-be-sit-services"
+    read_only: true
     restart: unless-stopped
     cpus: 1.0
     mem_limit: 512M
@@ -16,7 +17,7 @@ services:
       context: .
       dockerfile: Dockerfile/Dockerfile.hana-portfolio.sit
     ports:
-      - "3000:3000"
+      - "3001:3001"
     env_file:
       - .env
     depends_on:

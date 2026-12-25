@@ -129,7 +129,8 @@ services:
       - "./module/instance/init-user-db.sh:/docker-entrypoint-initdb.d/init-user-db.sh"
       - "./module/db:/backup"
   hana-portfolio-be-sit-services:
-    image: nicklas373/hana-portfolio-be-services-sit:1.1.0
+    image: nicklas373/hana-portfolio-be-services-sit:1.1.1
+    read_only: true
     secrets:
       - hana_portfolio_api_key
       - hana_portfolio_db_password
@@ -178,12 +179,21 @@ services:
       - 8.8.8.8
     dns_search:
       - .
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - 'node -e "fetch(''http://127.0.0.1:3000/api/v1/health'').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"'
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     networks:
       - hana-network
     volumes:
       - "./.env:/app/.env:ro"
   hana-portfolio-fe-sit-services:
-    image: nicklas373/hana-portfolio-fe-services-sit:1.0.7
+    image: nicklas373/hana-portfolio-fe-services-sit:1.0.8
+    read_only: true
     secrets:
       - hana_portfolio_api_key
     deploy:
